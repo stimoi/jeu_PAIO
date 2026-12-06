@@ -1,0 +1,157 @@
+import pygame
+from pygame import * 
+
+
+
+
+
+# pygame setup
+pygame.init()
+screen = pygame.display.set_mode((1080, 720))
+clock = pygame.time.Clock()
+running = True
+
+l = [["0" for i in range(50)]for i in range(70)]
+t = 40
+
+def pos_mouse_on_grid(pos_mouse,decal):
+    return (pos_mouse-decal)//40
+
+def in_pos(x,y,longeur, largeur):
+    if x_mouse>=x and x_mouse <= x+longeur and y_mouse>=y and y_mouse <= y+largeur:
+        return True 
+    return False 
+
+def button_color(x,y,longeur, largeur,color,tile_type):
+    global actual_tile_type
+    pygame.draw.rect(screen, color, (x,y, longeur,largeur)) 
+    if in_pos(x,y,longeur, largeur):
+        actual_tile_type = tile_type
+
+
+# déplacement pour l affichague 
+x_decale = 0
+y_decale = 0
+deplace_speed = 1
+# hold click 
+class hold_click:
+    def __init__(self,touch):
+        self.touch = touch
+
+actual_tile_type = "1"
+click_hold = False
+mouse1 = hold_click(False)
+
+# le x et le y sont inversé 
+print(len(l))
+while running:
+    # poll for events
+    # pygame.QUIT event means the user clicked X to close your window
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+            
+        if event.type == pygame.MOUSEBUTTONDOWN :
+            # 1 = clic gauche, 2 = molette, 3 = clic droit --> pour la souris
+            if pos_mouse_on_grid(x_mouse,x_decale)>=0 and pos_mouse_on_grid(x_mouse,x_decale)<=len(l)-1 and pos_mouse_on_grid(y_mouse,y_decale)>=0 and pos_mouse_on_grid(y_mouse,y_decale)<=len(l[1])-1  and x_mouse<800:
+                if event.button == 1  :
+                    click_hold = True
+                    l[pos_mouse_on_grid(x_mouse,x_decale)][pos_mouse_on_grid(y_mouse,y_decale)] = actual_tile_type
+                if event.button == 3:
+                    l[pos_mouse_on_grid(x_mouse,x_decale)][pos_mouse_on_grid(y_mouse,y_decale)] = "0"
+            # le reset 
+            if event.button == 2:
+                print(l)
+                l = [["0" for i in range(18)]for i in range(20)]
+            # le plus et le moin de vitesse
+            if in_pos(820,650,50, 50) and event.button == 1:
+                deplace_speed +=1
+
+        if event.type == pygame.MOUSEBUTTONUP :
+            if event.button == 1:
+                click_hold = False
+    x_mouse, y_mouse = pygame.mouse.get_pos()
+
+    # click maintenu dessiner 
+    if click_hold and pos_mouse_on_grid(x_mouse,x_decale)>=0 and pos_mouse_on_grid(x_mouse,x_decale)<=len(l)-1 and pos_mouse_on_grid(y_mouse,y_decale)>=0 and pos_mouse_on_grid(y_mouse,y_decale)<=len(l[1])-1 and x_mouse<800:
+        l[pos_mouse_on_grid(x_mouse,x_decale)][pos_mouse_on_grid(y_mouse,y_decale)] = actual_tile_type
+
+
+    # fill the screen with a color to wipe away anything from last frame
+    screen.fill((105, 125, 125))
+
+    # RENDER YOUR GAME HERE
+
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_d]:
+        x_decale -= deplace_speed
+    if keys[pygame.K_q]:
+        x_decale += deplace_speed
+    if keys[pygame.K_s]:
+        y_decale -= deplace_speed
+    if keys[pygame.K_z]:
+        y_decale += deplace_speed
+
+
+
+    #affichage de la map 
+    for x in range(len(l)):
+        for y in range(len(l[x])):
+            if l[x][y] == "0":
+                pygame.draw.rect(screen, "white", (x*t+1+ x_decale,y*t+1 +y_decale, t-2,t-2))
+            elif l[x][y] == "1":
+                pygame.draw.rect(screen, "black", (x*t+1 +x_decale,y*t+1  +y_decale, t-2,t-2))
+            if l[x][y] == "g":
+                pygame.draw.rect(screen, "green", (x*t+1 +x_decale,y*t+1  +y_decale, t-2,t-2))
+            if l[x][y] == "b":
+                pygame.draw.rect(screen, (71, 53, 53), (x*t+1 +x_decale,y*t+1  +y_decale, t-2,t-2))
+            if l[x][y] == "bl":
+                pygame.draw.rect(screen, "blue", (x*t+1 +x_decale,y*t+1  +y_decale, t-2,t-2))
+            if l[x][y] == "dg":
+                pygame.draw.rect(screen, (0, 110, 0), (x*t+1 +x_decale,y*t+1  +y_decale, t-2,t-2))
+    #=========================================================================
+    # Menu                                                                   |
+    #=========================================================================
+
+    #fond du menu
+    pygame.draw.rect(screen, (7, 66, 66), (800,0, 300,800))
+    pygame.draw.rect(screen, (7, 51, 51), (808,8, 266,708))
+
+    screen.blit(pygame.font.SysFont("arial", 35).render("Menu:", True, (255, 255, 255)), (818, 10))
+    
+    #  LES BOUTON DE COULEUR
+    
+    button_color(820,50,50, 50,(251, 251, 251),"0")
+    button_color(820,110,50, 50,"black","1")
+    button_color(820,170,50, 50,"green","g")
+    button_color(820,230,50, 50,(71, 53, 53),"b")
+    button_color(820,290,50, 50,"blue","bl")
+    button_color(880,170,50, 50,(0, 110, 0),"dg")
+
+    # la modif de vitesse 
+    # le PLus
+    pygame.draw.rect(screen, (251, 251, 251), (820,650, 50,50)) 
+    screen.blit(pygame.font.SysFont("arial", 50).render("+", True, "black"), (834,645))
+
+    pygame.draw.rect(screen, (251, 251, 251), (1000,650, 50,50)) 
+    screen.blit(pygame.font.SysFont("arial", 50).render("-", True, "black"), (1014,645))
+    ## action dans event au début de la boucle de jeu ---> 
+    # affichage de la vitesse
+    screen.blit(pygame.font.SysFont("arial", 50).render(str(deplace_speed), True, "black"), (914,645))
+
+
+    
+    # débug variables 
+    """
+    screen.blit(pygame.font.SysFont("arial", 50).render(str((x_mouse-x_decale)//40), True, (255, 255, 255)), (900, 50))
+    screen.blit(pygame.font.SysFont("arial", 50).render(str((y_mouse-y_decale)//40), True, (255, 255, 255)), (900, 100))"""
+
+    screen.blit(pygame.font.SysFont("arial", 50).render(str(x_mouse), True, (255, 255, 255)), (900, 150))
+    screen.blit(pygame.font.SysFont("arial", 50).render(str(y_mouse), True, (255, 255, 255)), (900, 200))
+
+    # flip() the display to put your work on screen
+    pygame.display.flip()
+
+    clock.tick(60)  # limits FPS to 60
+
+pygame.quit()
